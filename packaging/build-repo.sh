@@ -32,10 +32,12 @@ OUT=$(realpath "$OUT")
 gpg --batch --yes --armor --export "$KEY" > "$OUT/gpg.key"
 
 # ---- apt -------------------------------------------------------------
+ARCHES="amd64 arm64 i386 armhf"
 cp "$PKGS"/*.deb "$OUT/apt/pool/main/"
 (
     cd "$OUT/apt"
-    for arch in amd64 arm64; do
+    # armhf is the armv6 build, as on Raspberry Pi OS.
+    for arch in $ARCHES; do
         dir=dists/stable/main/binary-$arch
         mkdir -p "$dir"
         apt-ftparchive --arch "$arch" packages pool > "$dir/Packages"
@@ -46,7 +48,7 @@ cp "$PKGS"/*.deb "$OUT/apt/pool/main/"
         -o APT::FTPArchive::Release::Label=OCHQ \
         -o APT::FTPArchive::Release::Suite=stable \
         -o APT::FTPArchive::Release::Codename=stable \
-        -o APT::FTPArchive::Release::Architectures="amd64 arm64" \
+        -o APT::FTPArchive::Release::Architectures="$ARCHES" \
         -o APT::FTPArchive::Release::Components=main \
         release dists/stable > dists/stable/Release
     # InRelease (inline signature) is what modern apt reads; Release.gpg is

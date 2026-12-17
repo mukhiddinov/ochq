@@ -22,6 +22,13 @@ jobs:
         run: test -z "$(gofmt -l . | tee /dev/stderr)"
       - run: go vet ./...
       - run: go test -race ./...
+      # The client ships 32-bit builds: catch int overflow and unaligned
+      # 64-bit atomics that only break there. armv6 can't run here, so it
+      # is only compiled.
+      - name: 32-bit
+        run: |
+          GOARCH=386 go test ./...
+          GOARCH=arm GOARM=6 go vet ./...
 
   # Which services this push touches, so a landing-page change never
   # restarts people's tunnels and vice versa. "Run workflow" deploys both.

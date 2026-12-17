@@ -8,7 +8,8 @@ before:
     - ./packaging/completions.sh
 
 builds:
-  - id: ochq
+  - &build
+    id: ochq
     main: ./cmd/ochq
     binary: ochq
     env: [CGO_ENABLED=0]
@@ -20,14 +21,29 @@ builds:
     # Reproducible builds: same commit, same bytes.
     mod_timestamp: "{{ .CommitTimestamp }}"
 
+  # 32-bit machines: old x86 PCs (386) and 32-bit ARM boards such as the
+  # Raspberry Pi. One armv6 build covers every 32-bit ARM board (it runs on
+  # armv7 and armv8 too) and matches Raspberry Pi OS, whose armhf is armv6.
+  # A separate id so the snap, whose core24 base has no i386, can leave them
+  # out. macOS has no 32-bit target; Go dropped windows/arm.
+  - <<: *build
+    id: ochq-32bit
+    goos: [linux, windows]
+    goarch: ["386", arm]
+    goarm: ["6"]
+    ignore:
+      - goos: windows
+        goarch: arm
+
 archives:
   - id: ochq
-    ids: [ochq]
+    ids: [ochq, ochq-32bit]
     formats: [tar.gz]
     format_overrides:
       - goos: windows
         formats: [zip]
-    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    # Arch is just "arm" for 32-bit ARM; the suffix says which ARM version.
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ with .Arm }}v{{ . }}{{ end }}"
     files: [LICENSE, README.md, completions/*]
 
 checksum:
@@ -35,7 +51,7 @@ checksum:
 
 nfpms:
   - id: ochq
-    ids: [ochq]
+    ids: [ochq, ochq-32bit]
     package_name: ochq
     file_name_template: "{{ .ConventionalFileName }}"
     vendor: OCHQ

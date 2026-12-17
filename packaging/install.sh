@@ -47,6 +47,8 @@ install_binary() {
     case $(uname -m) in
         x86_64 | amd64) arch=amd64 ;;
         aarch64 | arm64) arch=arm64 ;;
+        i386 | i486 | i586 | i686) arch=386 ;;
+        armv6* | armv7* | armv8l) arch=armv6 ;;
         *) die "unsupported architecture $(uname -m)" ;;
     esac
     version=$(fetch "https://api.github.com/repos/$REPO/releases/latest" |
