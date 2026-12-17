@@ -69,7 +69,9 @@ carried back through that connection to your `localhost`.
   pass through untouched.
 - **Encrypted tunnel** — TLS 1.3 between client and server, with certificate
   pinning.
-- **Single static binary** — Linux, macOS and Windows, on amd64 and arm64.
+- **Single static binary** — Linux, macOS and Windows, on amd64 and arm64;
+  32-bit builds for Linux and Windows (386) and 32-bit ARM boards such as the
+  Raspberry Pi (armv6).
 - **Native packages** — install and update with `apt`, `dnf` (Fedora COPR or
   the signed OCHQ repository), Homebrew or Scoop.
 
@@ -150,7 +152,7 @@ Download the archive for your architecture from the
 it against `checksums.txt`, and put the binary on your `PATH`:
 
 ```bash
-VERSION=0.3.4 ARCH=amd64   # or arm64
+VERSION=0.3.4 ARCH=amd64   # or arm64; 386 for 32-bit PCs, armv6 for 32-bit ARM
 curl -fsSLO https://github.com/mukhiddinov/ochq/releases/download/v$VERSION/ochq_${VERSION}_linux_$ARCH.tar.gz
 curl -fsSLO https://github.com/mukhiddinov/ochq/releases/download/v$VERSION/checksums.txt
 sha256sum --check --ignore-missing checksums.txt
@@ -209,7 +211,8 @@ scoop install ochq
 <details>
 <summary><b>Without Scoop</b></summary>
 
-1. Download `ochq_<version>_windows_amd64.zip` (or `_arm64.zip`) from the
+1. Download `ochq_<version>_windows_amd64.zip` (`_arm64.zip` on ARM, `_386.zip`
+   on 32-bit Windows) from the
    [releases page](https://github.com/mukhiddinov/ochq/releases/latest).
 2. Check it against `checksums.txt`:
    ```powershell
